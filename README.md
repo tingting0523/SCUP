@@ -87,15 +87,21 @@ lira split --config config-node3cell1.txt --chr chr15 --overwrite
 
 4. Joint filtering
 ```bash
-# Step 1: Run variant calling
-python3 variant_calling.py
+# merge bulk and single cells
+./merge_bulk_cells.sh
 
-# Step 2: Evaluate results
-python3 evaluate.py
+# create new phase plocks
+./create_phase_block.sh
+
+# joint filtering: add filter result and reason
+python3 mark_rescue_haplotype.py
+
+# convert result to standard VCF file
+python3 convert_to_vcf.py
 ```
 
 5. Output
-
+Whatshap_phase_Pipeline_mergedHT_LS_with_new_PhaseBlock_marked_rescue.vcf
 
 
 Release Notes
