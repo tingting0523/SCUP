@@ -4,11 +4,6 @@
 haplotype inconsistent then joint filtering
 """
 
-
-############################################################
-# Input / Output
-############################################################
-
 INPUT = "results/Whatshap_phase_Pipeline_mergedHT_LS_with_new_PhaseBlock.vcf"
 OUTPUT = "results/Whatshap_phase_Pipeline_mergedHT_LS_with_new_PhaseBlock_marked_rescue.tsv"
 BULK_NAME = "bulk"
