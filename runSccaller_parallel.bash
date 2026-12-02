@@ -2,28 +2,18 @@
 
 set -euo pipefail
 
-####################
-# USAGE:
-# bash runSccaller_parallel.bash node1_1
-####################
-
 CELLNAME="${1:-}"
 
-
-SCCALLER="/analysis/tingting/Sccaller/bin/sccaller_v2.0.0.py"
-ROOT="/analysis/tingting/Pipeline_SCUP/bam"
-BULK_BAM="${ROOT}/bulk_RG.bam"
+OUT_DIR="/analysis/tingting/Pipeline_SCUP/results/SCcaller"
+OUTPUT_VCF="${OUT_DIR}/${CELLNAME}.vcfs"
+BULK_BAM="/analysis/tingting/Pipeline_SCUP/bam/bulk_RG.bam"
+CELL_BAM="/analysis/tingting/Pipeline_SCUP/bam/cells/${CELLNAME}_RG.bam"
 SNP_IN="/analysis/tingting/Pipeline_SCUP/results/gatk_bulk/bulk.vcf"
-OUTROOT="/analysis/tingting/Pipeline_SCUP/results/SCcaller"
 FASTA="/references/genomes/hg38/hg38_chr6_chr9_chr12_chr15.fa"
-CELL_BAM="${ROOT}/cells/${CELLNAME}_RG.bam"
+SCCALLER="/analysis/tingting/Sccaller/bin/sccaller_v2.0.0.py"
 
+mkdir -p "${OUT_DIR}"
 
-OUTPUT_VCF="${OUTROOT}/${CELLNAME}.vcfs"
-mkdir -p "${OUTROOT}"
-
-
-# Run scCaller
 python2 "${SCCALLER}" \
     --bam "${CELL_BAM}" \
     --bulk "${BULK_BAM}" \

@@ -2,16 +2,6 @@
 
 set -euo pipefail
 
-############################################################
-# Add caller information and resolve LiRA/scCaller genotype
-#
-# Input:
-#   ${CELL}.union.LS.vcf.gz
-#
-# Final output:
-#   ${CELL}_mergedHT_LS.final.vcf.gz
-############################################################
-
 CELLS=(
 node3cell1
 node4cell1
@@ -24,21 +14,16 @@ for CELL in "${CELLS[@]}"; do
 
     echo "Processing ${CELL}"
     
-    INPUT="/analysis/tingting/Pipeline_SCUP/results/UnionLS/${CELL}.union.LS.vcf.gz"
-    OUTDIR="/analysis/tingting/Pipeline_SCUP/results/UnionLS"
-
+    INPUT_DIR="/analysis/tingting/Pipeline_SCUP/results/UnionLS/${CELL}.union.LS.vcf.gz"
+    OUT_DIR="/analysis/tingting/Pipeline_SCUP/results/UnionLS"
     WITH_CALLER="${CELL}.union.withCaller.LS.vcf.gz"
-    FINAL="${OUTDIR}/${CELL}_mergedHT_LS.final.vcf.gz"
-
+    FINAL="${OUT_DIR}/${CELL}_mergedHT_LS.final.vcf.gz"
     HEADER="${CELL}.header.tmp.txt"
     BODY="${CELL}.body.tmp.txt"
     FIXSAMPLE="${CELL}.sample.tmp.txt"
 
     
-    # 1. Add FORMAT definitions
-    echo "Adding caller FORMAT header..."
-
-    bcftools view -h "${INPUT}" | \
+    bcftools view -h "${INPUT_DIR}" | \
     sed '/^#CHROM/i\
 ##FORMAT=<ID=L,Number=1,Type=Integer,Description="Present in LiRA">\
 ##FORMAT=<ID=S,Number=1,Type=Integer,Description="Present in Sccaller">\
@@ -46,10 +31,7 @@ for CELL in "${CELLS[@]}"; do
     > "${HEADER}"
 
 
-    # 2. Add L / S / Q to BOTH sample columns
-    echo "Adding LiRA/scCaller presence information..."
-
-    bcftools view -H "${INPUT}" | \
+    bcftools view -H "${INPUT_DIR}" | \
     awk 'BEGIN{OFS="\t"}
     {
         format=$9
@@ -63,11 +45,9 @@ for CELL in "${CELLS[@]}"; do
         lira_gt=a[1]
         sccaller_gt=b[1]
 
-        # Caller presence
         L = (lira_gt ~ /[0-9]/) ? 1 : 0
         S = (sccaller_gt ~ /[0-9]/) ? 1 : 0
 
-        # Extend FORMAT
         $9 = format ":L:S"
         $10 = lira ":" L ":" S
         $11 = sccaller ":" L ":" S
@@ -75,33 +55,22 @@ for CELL in "${CELLS[@]}"; do
         print
     }' > "${BODY}"
 
-    # Rebuild VCF
-    
     (cat "${HEADER}"; cat "${BODY}") | bgzip -c > "${WITH_CALLER}"
 
     tabix -f -p vcf "${WITH_CALLER}"
 
 
-    # Validate before genotype resolution
-    echo "Validating intermediate VCF..."
-
-    bcftools view "${WITH_CALLER}" > /dev/null
-
-
-    # 3. Resolve genotype
-    echo "Resolving LiRA/scCaller genotypes..."
-
+   
     bcftools view "${WITH_CALLER}" | awk -v cell="${CELL}" 'BEGIN{OFS="\t"}
     {
 
-        # CHROM header: Keep only first sample column
+        # CHROM header
         if ($0 ~ /^#CHROM/) {
 
             print $1,$2,$3,$4,$5,$6,$7,$8,$9,$10
             next
         }
 
-        # Other header lines
         if ($0 ~ /^#/) {
 
             print
@@ -109,7 +78,6 @@ for CELL in "${CELLS[@]}"; do
         }
 
 
-        # Remove previous phasing
         gsub(/\|/, "/", $10)
         gsub(/\|/, "/", $11)
 
@@ -123,7 +91,6 @@ for CELL in "${CELLS[@]}"; do
         # Normalize heterozygous genotype: 1/0 -> 0/1
         if (gt1 == "1/0")
             gt1="0/1"
-
         if (gt2 == "1/0")
             gt2="0/1"
 
@@ -135,8 +102,6 @@ for CELL in "${CELLS[@]}"; do
 
 
         # Conflict -> prefer heterozygous genotype
-        # LiRA     = 1/1
-        # scCaller = 0/1
         else if (gt1 == "1/1" && gt2 == "0/1") {
             $10=$11
         }

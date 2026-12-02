@@ -46,9 +46,7 @@ do
         --base-quality-score-threshold 13
 
 
-    # Index gVCF
-    "${GATK}" IndexFeatureFile \
-        -I "${GVCF}"
+    "${GATK}" IndexFeatureFile -I "${GVCF}"
 
 
     # gVCF -> VCF
@@ -58,8 +56,7 @@ do
         -O "${VCF_GZ}"
 
 
-    "${GATK}" IndexFeatureFile \
-        -I "${VCF_GZ}"
+    "${GATK}" IndexFeatureFile -I "${VCF_GZ}"
 
     gunzip -c "${VCF_GZ}" > "${VCF}"
 
