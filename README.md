@@ -37,12 +37,14 @@ Current SCUP-pipeline includes 5 component. See the flowchart, and usage below.
 
 Usage
 --------------------------------
-Input: bulk fastq, single cell fastq files like in sample data folder.
-
-# run the SCUP,end-to-end variant calling pipeline, with fastq files as input, and then get output variants automateclly.
-bash SCUP_pipeline.sh
-
+Input: bulk fastq, single cell fastq files like in sample data folder.  
 Output: Variant.vcf
+
+The `SCUP_pipeline.sh` script executes the main SCUP workflow, including read alignment, variant calling, haplotype phasing, and joint filtering. When you run the SCUP with fastq files as input, the output variants.vcf will generate automateclly.
+```bash
+bash SCUP_pipeline.sh
+```
+
 
 
 Release Notes
